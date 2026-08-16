@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>User Dashboard</title>
+
+  <!-- Good modern font -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Pacifico&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Montserrat', sans-serif;
+      position: relative;
+      overflow-x: hidden;
+
+      /* Blue gradient background */
+      background: linear-gradient(135deg, #7fc4ff 0%, #4a90e2 35%, #2f6fc4 65%, #123a6b 100%);
+      background-attachment: fixed;
+    }
+
+    .topbar {
+      background: #1a1a1a;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5vh 3vh;
+      box-shadow: 0 0.4vh 1.5vh rgba(0, 0, 0, 0.5);
+      position: relative;
+      z-index: 2;
+    }
+
+    .brand-title {
+      font-family: 'Pacifico', cursive;
+      font-size: 3.2vh;
+      color: #4a90e2;
+      margin: 0;
+      text-shadow: 0.15vh 0.15vh 0 rgba(0, 0, 0, 0.3);
+      text-decoration: none;
+      display: inline-block;
+      cursor: pointer;
+    }
+
+    .brand-title:hover {
+      color: #6ba7ea;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+    }
+
+    .logout-btn {
+      background: #4a90e2;
+      color: black;
+      font-weight: 700;
+      font-size: 1.7vh;
+      padding: 1.2vh 2.2vh;
+      border-radius: 0.5vh;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      display: inline-block;
+    }
+
+    .logout-btn:hover {
+      background: #3a7bc8;
+    }
+
+    .page-wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 4vh 3vh;
+      box-sizing: border-box;
+    }
+
+    .welcome-heading {
+      color: #ffffff;
+      font-size: 3vh;
+      font-weight: 700;
+      margin: 0 0 0.8vh 0;
+      text-shadow: 0.15vh 0.15vh 0 rgba(0, 0, 0, 0.6);
+    }
+
+    .welcome-sub {
+      color: #eaf4ff;
+      font-size: 1.8vh;
+      margin: 0 0 4vh 0;
+      text-shadow: 0.1vh 0.1vh 0 rgba(0, 0, 0, 0.6);
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 2.5vh;
+    }
+
+    .dash-card {
+      background: #eaeaea;
+      border-radius: 1vh;
+      padding: 3vh 2.5vh;
+      box-shadow: 0 1vh 3vh rgba(0, 0, 0, 0.4);
+    }
+
+    .dash-card h3 {
+      margin: 0 0 1.5vh 0;
+      font-size: 2.1vh;
+      color: #1a1a1a;
+      display: flex;
+      align-items: center;
+      gap: 1vh;
+    }
+
+    .dash-icon {
+      width: 3vh;
+      height: 3vh;
+      border-radius: 0.5vh;
+      background: #4a90e2;
+      flex-shrink: 0;
+    }
+
+    .dash-card p {
+      margin: 0 0 2vh 0;
+      font-size: 1.6vh;
+      color: #444;
+      line-height: 1.5;
+    }
+
+    .dash-btn {
+      display: inline-block;
+      background: #4a90e2;
+      color: black;
+      font-weight: 700;
+      font-size: 1.6vh;
+      padding: 1.2vh 2vh;
+      border-radius: 0.5vh;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+    }
+
+    .dash-btn:hover {
+      background: #3a7bc8;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 1.2vh;
+      font-size: 1.7vh;
+      color: #333;
+    }
+
+    .stat-value {
+      font-weight: 700;
+      color: #1a1a1a;
+      font-size: 2vh;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 1.2vh;
+      height: 1.2vh;
+      border-radius: 50%;
+      background: #2ecc71;
+      margin-right: 0.8vh;
+    }
+
+    /* MAXX Byte logo - bottom corner */
+    .site-logo {
+      position: fixed;
+      right: 2vh;
+      bottom: 2vh;
+      z-index: 5;
+      pointer-events: none;
+
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 2.2vh;
+      letter-spacing: 0.15vh;
+      color: #e11d1d;
+      text-shadow: 0 0.2vh 0.4vh rgba(0, 0, 0, 0.35);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="topbar">
+    <div class="topbar-left">
+      <a href="../../WelcomePageFoodBot.html" class="brand-title">FOOD BOT</a>
+    </div>
+    <a href="../../WelcomePageFoodBot.html" class="logout-btn">Log Out</a>
+  </div>
+
+  <div class="page-wrapper">
+    <h2 class="welcome-heading">Welcome back</h2>
+    <p class="welcome-sub">Here's what's happening with your Food Bot account today.</p>
+
+    <div class="dashboard-grid">
+
+      <div class="dash-card">
+        <h3><span class="dash-icon"></span>My Account</h3>
+        <p>Update your profile info, password, and notification preferences.</p>
+        <a href="#" class="dash-btn">Manage Account</a>
+      </div>
+
+      <div class="dash-card">
+        <h3><span class="dash-icon"></span>My Orders & Delivery Tracking</h3>
+        <div class="stat-row"><span><span class="status-dot"></span>Active Deliveries</span><span class="stat-value">—</span></div>
+        <div class="stat-row"><span>Pending Orders</span><span class="stat-value">—</span></div>
+        <div class="stat-row"><span>Past Orders</span><span class="stat-value">—</span></div>
+        <p>Track pending deliveries live and review your order history.</p>
+        <a href="#" class="dash-btn">View My Orders</a>
+      </div>
+
+      <div class="dash-card">
+        <h3><span class="dash-icon"></span>Rewards & Points</h3>
+        <div class="stat-row"><span>Points Balance</span><span class="stat-value">—</span></div>
+        <div class="stat-row"><span>Current Tier</span><span class="stat-value">—</span></div>
+        <p>Check your point balance, redeem rewards, and see available perks.</p>
+        <a href="#" class="dash-btn">View Rewards</a>
+      </div>
+
+      <div class="dash-card">
+        <h3><span class="dash-icon"></span>Help & Support</h3>
+        <p>Browse FAQs, contact support, or report a bug or error.</p>
+        <a href="#" class="dash-btn">Get Help</a>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="site-logo">MAXX Byte</div>
+
+</body>
+
+</html>

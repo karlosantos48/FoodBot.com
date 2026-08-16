@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Food Bot</title>
+
+  <!-- Good modern font -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Pacifico&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+      height: 200vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
+      font-family: 'Montserrat', sans-serif;
+      position: relative;
+      overflow-x: hidden;
+      background: #ff9d2e; /* fallback, warm layer sits behind */
+    }
+
+    /* ===================== BACKGROUND LAYERS ===================== */
+
+    /* Layer 1: a flat color close to the sunny gradient's own tones.
+       Sits on top of the color layer and fades away on load, so the
+       page starts calm/solid and dissolves into the moving warmth. */
+    .bg-initial {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      will-change: opacity;
+
+      background: #ffa726;
+
+      animation: bgFadeOut 2.2s ease-in-out 1.6s forwards;
+    }
+
+    @keyframes bgFadeOut {
+      from { opacity: 1; }
+      to   { opacity: 0; }
+    }
+
+    /* Layer 2: sunny-to-blue gradient spanning the whole scrollable page
+       (not just the viewport), so scrolling down naturally moves you into
+       the bluer part of the gradient — no JS needed, it's baked into one
+       tall static gradient. position: absolute (not fixed) also means
+       this layer scrolls with the page like normal content, which is both
+       what "the sun should scroll off camera" needs and cheaper for the
+       browser than compositing a fixed layer against a tall document. */
+    .bg-ocean {
+      position: absolute;
+      inset: 0;
+      z-index: -4;
+      overflow: hidden;
+      contain: paint;
+
+      background:
+        radial-gradient(ellipse at 30% 8%, rgba(255,255,255,0.20), transparent 32%),
+        linear-gradient(
+          to bottom,
+          #ff7a1a 0%,
+          #ff9d2e 10%,
+          #ffb84d 18%,
+          #ffd97a 26%,
+          #e8c67a 38%,
+          #9db9c4 52%,
+          #5f93bf 66%,
+          #3d74ae 80%,
+          #245692 92%,
+          #123a6b 100%
+        );
+    }
+
+    /* Two spiral ray layers instead of straight lines. Each disc is a
+       static repeating-conic-gradient (painted once) that's continuously
+       rotated and gently rescaled via transform only — so the browser
+       composites it on the GPU every frame instead of repainting.
+
+       PERFORMANCE (low/mid hardware pass): three changes from the earlier
+       version specifically target weaker GPUs:
+       1. mix-blend-mode is removed. Blend modes can't be cached as a
+          static composited bitmap the way a plain layer can — the browser
+          has to re-blend against whatever's underneath on every frame,
+          not just once. Plain rgba opacity gives a similar bright-ray look
+          for a fraction of the cost.
+       2. filter: blur is now only on the primary layer, at a lighter 2px
+          (down from 4px) — the fainter secondary layer relies on its own
+          transparency instead of a second blur pass.
+       3. The discs shrink from 200vh to 160vh diameter — still comfortably
+          covers the 100vh-tall masked wrapper, just less raw pixel area
+          for the GPU to rasterize and rotate.
+       contain: paint tells the browser this element's painting is fully
+       self-contained, so it doesn't need to consider it when figuring out
+       what else on the page might need repainting. */
+    .bg-rays {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      z-index: -3;
+      pointer-events: none;
+      contain: paint;
+
+      mask-image: linear-gradient(
+        to bottom,
+        black 0%,
+        black 18%,
+        rgba(0, 0, 0, 0.55) 50%,
+        transparent 92%
+      );
+      -webkit-mask-image: linear-gradient(
+        to bottom,
+        black 0%,
+        black 18%,
+        rgba(0, 0, 0, 0.55) 50%,
+        transparent 92%
+      );
+    }
+
+    .bg-rays::before,
+    .bg-rays::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 16vh;
+      width: 160vh;
+      height: 160vh;
+      border-radius: 50%;
+      will-change: transform;
+      backface-visibility: hidden;
+    }
+
+    .bg-rays::before {
+      background: repeating-conic-gradient(
+        from 0deg at 50% 50%,
+        rgba(255,255,255,0.22) 0deg 2.5deg,
+        transparent 2.5deg 16deg
+      );
+      filter: blur(2px);
+      animation: spiralWarpA 48s ease-in-out infinite;
+    }
+
+    .bg-rays::after {
+      background: repeating-conic-gradient(
+        from 0deg at 50% 50%,
+        rgba(255,255,255,0.10) 0deg 4deg,
+        transparent 4deg 26deg
+      );
+      opacity: 0.75;
+      animation: spiralWarpB 71s ease-in-out infinite;
+    }
+
+    /* Every keyframe starts with translate(-50%,-50%) so the disc's own
+       center — which is what rotate()/scale() pivot around — always lands
+       exactly on the (50%, 16vh) target point, regardless of rotation
+       angle. That's what keeps the spiral perfectly stationary while it
+       spins instead of orbiting. Net +1080deg (3 full turns) and back to
+       scale 1 by 100%, so the loop point is seamless, but the scale wobble
+       along the way is irregular rather than a clean sine wave. */
+    @keyframes spiralWarpA {
+      0%   { transform: translate(-50%, -50%) rotate(0deg)    scale(1);    }
+      8%   { transform: translate(-50%, -50%) rotate(86deg)   scale(1.07); }
+      17%  { transform: translate(-50%, -50%) rotate(184deg)  scale(1.15); }
+      25%  { transform: translate(-50%, -50%) rotate(270deg)  scale(1.08); }
+      33%  { transform: translate(-50%, -50%) rotate(360deg)  scale(0.95); }
+      42%  { transform: translate(-50%, -50%) rotate(453deg)  scale(1.03); }
+      50%  { transform: translate(-50%, -50%) rotate(540deg)  scale(1.12); }
+      58%  { transform: translate(-50%, -50%) rotate(626deg)  scale(1.06); }
+      67%  { transform: translate(-50%, -50%) rotate(720deg)  scale(0.94); }
+      75%  { transform: translate(-50%, -50%) rotate(810deg)  scale(1.02); }
+      83%  { transform: translate(-50%, -50%) rotate(902deg)  scale(1.10); }
+      92%  { transform: translate(-50%, -50%) rotate(994deg)  scale(1.05); }
+      100% { transform: translate(-50%, -50%) rotate(1080deg) scale(1);    }
+    }
+
+    /* Spins the opposite direction, net -1080deg, different stop timing
+       so it never mirrors layer A's wobble. */
+    @keyframes spiralWarpB {
+      0%   { transform: translate(-50%, -50%) rotate(0deg)     scale(1);    }
+      11%  { transform: translate(-50%, -50%) rotate(-104deg)  scale(1.10); }
+      23%  { transform: translate(-50%, -50%) rotate(-233deg)  scale(0.92); }
+      36%  { transform: translate(-50%, -50%) rotate(-368deg)  scale(1.14); }
+      49%  { transform: translate(-50%, -50%) rotate(-495deg)  scale(1.00); }
+      61%  { transform: translate(-50%, -50%) rotate(-618deg)  scale(1.09); }
+      74%  { transform: translate(-50%, -50%) rotate(-748deg)  scale(0.95); }
+      87%  { transform: translate(-50%, -50%) rotate(-878deg)  scale(1.12); }
+      100% { transform: translate(-50%, -50%) rotate(-1080deg) scale(1);    }
+    }
+
+    /* The sun sits at the exact same fixed point as the spiral's center
+       (50%, 16vh below the page top) so they stay perfectly concentric.
+       position: absolute (not fixed) means it's normal page content — as
+       you scroll down, it scrolls up and out of view along with the rest
+       of the top-of-page content, instead of staying pinned in place.
+       Bloom is now a single soft box-shadow layer (was two) — halves the
+       shadow-blur work for weaker GPUs while still reading as a glow. */
+    .bg-sun {
+      position: absolute;
+      left: 50%;
+      top: 16vh;
+      z-index: -2;
+      pointer-events: none;
+      will-change: transform;
+      backface-visibility: hidden;
+      contain: paint;
+
+      width: 24vh;
+      height: 24vh;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transform-origin: center;
+
+      background: radial-gradient(
+        circle,
+        #fffdf2 0%,
+        #fff3b8 28%,
+        #ffd76b 55%,
+        #ffb347 78%,
+        transparent 100%
+      );
+      box-shadow: 0 0 16vh 8vh rgba(255, 190, 90, 0.45);
+
+      animation: sunPulse 9s ease-in-out infinite;
+    }
+
+    @keyframes sunPulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50%      { transform: translate(-50%, -50%) scale(1.06); }
+    }
+
+    /* ===================== CONTENT ===================== */
+
+    /* Deterministic vertical anchor: the sun is centered at a fixed 16vh
+       from the page top with a 24vh diameter, so its disc spans roughly
+       4vh–28vh. The title (and everything below it — image, buttons —
+       following in normal document flow) needs to start below that.
+
+       padding-top combines vh AND vw: the vh part (30vh) keeps the base
+       clearance tied to the sun's own vh-based size as before. The vw
+       part (4vw) means that as the page/window grows wider, the whole
+       content block — title, image, buttons together — pushes further
+       down the page, growing the gap between the sun and the food image
+       so a wider window (which is exactly when the image is at its
+       widest, and therefore closest to the sun's own width) never lets
+       the image creep up toward it. Everything below the title still
+       just follows along in normal flow, so all the internal spacing
+       between title/image/buttons is unchanged — the whole block simply
+       sits lower as the page increases in size. */
+    .page-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: calc(30vh + 4vw);
+      width: 100%;
+      box-sizing: border-box;
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand-title {
+      font-family: 'Pacifico', cursive;
+      font-size: 8vw;
+      color: #4a90e2;
+      margin: 0 0 2vh 0;
+      text-align: center;
+      text-shadow: 0.2vh 0.2vh 0 rgba(0, 0, 0, 0.3);
+
+      opacity: 0;
+      animation: fadeScaleIn 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+    }
+
+    .food-image-wrapper {
+      position: relative;
+      width: 100vw;
+      margin: 0 auto 3vh auto;
+
+      opacity: 0;
+      animation: fadeScaleIn 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.4s forwards;
+    }
+
+    .food-image {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 0.5vh;
+    }
+
+    /* Soft fade on the top and bottom edges of the food photo. Uses a
+       plain gradient rather than backdrop-filter: blur — backdrop-filter
+       has to resample the page content behind it, which is a known
+       performance drain especially while the page is scrolling, so a
+       cheap color gradient is used instead for a similar soft-edge look
+       at a fraction of the cost. */
+    .food-image-wrapper::before,
+    .food-image-wrapper::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 12%;
+      pointer-events: none;
+    }
+
+    .food-image-wrapper::before {
+      top: 0;
+      background: linear-gradient(to bottom, rgba(255, 154, 40, 0.35), transparent);
+    }
+
+    .food-image-wrapper::after {
+      bottom: 0;
+      background: linear-gradient(to top, rgba(18, 58, 107, 0.3), transparent);
+    }
+
+    .rect-wrapper {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      row-gap: 2vh;
+    }
+
+    .rect {
+      width: 20vh;
+      height: 7vh;
+      background: #4a90e2;
+
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      color: black;
+      font-size: 3.3vh;
+      font-weight: 700;
+
+      border-radius: 0.5vh;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+      padding: 0 1vh;
+
+      opacity: 0;
+      animation: fadeScaleIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .rect:hover {
+      transform: scale(1.08);
+      box-shadow: 0 0 20px 4px rgba(255, 255, 255, 0.55);
+    }
+
+    .rect + .rect {
+      margin-left: 2vh;
+    }
+
+    .rect-wrapper .rect:nth-of-type(1) { animation-delay: 0.75s; }
+    .rect-wrapper .rect:nth-of-type(2) { animation-delay: 0.9s; }
+    .dorm-rect { animation-delay: 1.05s; }
+
+    .dorm-row {
+      flex-basis: 100%;
+      display: flex;
+      justify-content: center;
+      margin-top: 2vh;
+    }
+
+    .dorm-rect {
+      width: fit-content;
+      height: fit-content;
+      font-size: 2.3vh;
+      line-height: 1.2;
+      white-space: normal;
+      text-align: center;
+      padding: 1.4vh 2.2vh;
+      margin-left: 0;
+      margin-top: 0;
+      max-width: 42vh;
+    }
+
+    /* Positioned at the bottom of the DOCUMENT (not the viewport), since
+       the page is 200vh tall. position: absolute relative to body means
+       this sits at the very end of the page and only scrolls into view
+       once the user actually reaches the bottom — no JS needed. */
+    .site-logo {
+      position: absolute;
+      left: 50%;
+      bottom: 2vh;
+      transform: translateX(-50%);
+      z-index: 2;
+      pointer-events: none;
+
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 2.2vh;
+      letter-spacing: 0.15vh;
+      color: #e11d1d;
+      text-shadow: 0 0.2vh 0.4vh rgba(0, 0, 0, 0.35);
+      white-space: nowrap;
+    }
+
+    /* Shared intro animation: starts larger + invisible, settles to true size */
+    @keyframes fadeScaleIn {
+      0% {
+        opacity: 0;
+        transform: scale(1.4);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="bg-ocean"></div>
+  <div class="bg-rays"></div>
+  <div class="bg-sun"></div>
+  <div class="bg-initial"></div>
+
+  <div class="page-wrapper">
+    <h1 class="brand-title">FOOD BOT</h1>
+
+    <div class="food-image-wrapper">
+      <img src="WelcomePageFiles/FoodImage.png" alt="Food" class="food-image">
+    </div>
+
+    <div class="rect-wrapper">
+      <a href="WelcomePage.Children/Menu.html" class="rect">Menu</a>
+      <a href="WelcomePage.Children/Login.html" class="rect">Log in</a>
+    </div>
+    <div class="dorm-row">
+      <a href="WelcomePage.Children/SelectHall.html" class="rect dorm-rect">Choose your dorm</a>
+    </div>
+  </div>
+
+  <div class="site-logo">MAXX Byte</div>
+
+</body>
+
+</html>

@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Food Bot — Directory</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+
+<style>
+  * { box-sizing: border-box; }
+
+  :root{
+    --blue-light: #7fc4ff;
+    --blue: #4a90e2;
+    --blue-dark: #123a6b;
+    --black: #1a1a1a;
+  }
+
+  body{
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-family: 'Montserrat', sans-serif;
+    position: relative;
+    padding: 6vh 4vw 8vh;
+
+    /* Blue gradient background */
+    background: linear-gradient(135deg, var(--blue-light) 0%, var(--blue) 35%, #2f6fc4 65%, var(--blue-dark) 100%);
+    background-attachment: fixed;
+  }
+
+  .brand-title{
+    font-family: 'Pacifico', cursive;
+    font-size: clamp(38px, 8vw, 72px);
+    color: #ffffff;
+    margin: 0 0 3vh 0;
+    text-align: center;
+    text-shadow: 0.2vh 0.2vh 0 rgba(0,0,0,0.3);
+  }
+
+  .board{
+    width: 100%;
+    max-width: 620px;
+    background: #fff;
+    border-radius: 1.2vh;
+    box-shadow: 0.4vh 0.4vh 0 rgba(0,0,0,0.35);
+    overflow: hidden;
+    border: 3px solid var(--black);
+  }
+
+  header{
+    background: var(--black);
+    color: #fff;
+    padding: 20px 24px 16px;
+  }
+  .eyebrow{
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--blue-light);
+    margin: 0 0 4px;
+  }
+  header h2{
+    font-family: 'Pacifico', cursive;
+    font-size: 28px;
+    font-weight: 400;
+    margin: 0;
+    color: #fff;
+  }
+  header p{
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+  }
+
+  .search-wrap{
+    padding: 18px 24px 4px;
+  }
+  .search-box{
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .search-box svg{
+    position: absolute;
+    left: 14px;
+    width: 16px;
+    height: 16px;
+    stroke: var(--black);
+    opacity: 0.45;
+    pointer-events: none;
+  }
+  #searchInput{
+    width: 100%;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    padding: 11px 14px 11px 38px;
+    border-radius: 999px;
+    border: 2px solid var(--black);
+    background: #fdfdfd;
+    color: var(--black);
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  #searchInput::placeholder{ color: rgba(26,26,26,0.4); }
+  #searchInput:focus{
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(74,144,226,0.2);
+  }
+  .result-count{
+    margin: 8px 2px 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(26,26,26,0.5);
+    min-height: 16px;
+  }
+
+  .list-scroll{
+    max-height: 440px;
+    overflow-y: auto;
+    padding: 8px 24px 22px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--blue) transparent;
+  }
+  .list-scroll::-webkit-scrollbar{ width: 8px; }
+  .list-scroll::-webkit-scrollbar-track{ background: transparent; }
+  .list-scroll::-webkit-scrollbar-thumb{ background: var(--blue); border-radius: 8px; border: 1px solid var(--black); }
+  .list-scroll::-webkit-scrollbar-thumb:hover{ background: var(--blue-dark); }
+
+  .subsection{ margin-top: 22px; }
+  .subsection:first-child{ margin-top: 10px; }
+
+  .sub-heading{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 10px;
+  }
+  .sub-heading .tag{
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 999px;
+    color: #fff;
+    background: var(--blue);
+    border: 2px solid var(--black);
+    white-space: nowrap;
+  }
+  .sub-heading .rule{
+    flex: 1;
+    height: 3px;
+    background-image: repeating-linear-gradient(
+      110deg, var(--blue-light) 0 6px, var(--black) 6px 12px
+    );
+    border-radius: 2px;
+  }
+
+  ul.item-list{
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  ul.item-list li{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 4px;
+    border-bottom: 2px dashed rgba(26,26,26,0.15);
+  }
+  ul.item-list li:last-child{ border-bottom: none; }
+
+  .item-name{
+    font-size: 15.5px;
+    font-weight: 600;
+    color: var(--black);
+  }
+  .item-name mark{
+    background: var(--blue-light);
+    color: var(--black);
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+
+  .see-menu-btn{
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: #fff;
+    background: var(--blue);
+    border: 2px solid var(--black);
+    border-radius: 0.6vh;
+    padding: 7px 14px;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 2px 2px 0 rgba(0,0,0,0.35);
+    transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+  }
+  .see-menu-btn:hover{
+    background: var(--blue-dark);
+  }
+  .see-menu-btn:active{
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 rgba(0,0,0,0.35);
+  }
+
+  .empty-state{
+    text-align: center;
+    padding: 40px 10px;
+    color: rgba(26,26,26,0.5);
+    font-size: 14px;
+    font-weight: 600;
+    display: none;
+  }
+  .empty-state.show{ display: block; }
+
+  .subsection.hidden{ display: none; }
+
+  /* MAXX Byte logo - bottom corner */
+  .site-logo {
+    position: fixed;
+    right: 2vh;
+    bottom: 2vh;
+    z-index: 5;
+    pointer-events: none;
+
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 2.2vh;
+    letter-spacing: 0.15vh;
+    color: #e11d1d;
+    text-shadow: 0 0.2vh 0.4vh rgba(0, 0, 0, 0.35);
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+
+<h1 class="brand-title">FOOD BOT</h1>
+
+<div class="board">
+  <header>
+    <p class="eyebrow">Where To Eat</p>
+    <h2>Local Directory</h2>
+    <p>Groceries, fast food & fine dining — all in one place.</p>
+  </header>
+
+  <div class="search-wrap">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input type="text" id="searchInput" placeholder="Search for a place…" autocomplete="off">
+    </div>
+    <p class="result-count" id="resultCount"></p>
+  </div>
+
+  <div class="list-scroll" id="listScroll">
+
+    <div class="subsection" data-section="groceries">
+      <div class="sub-heading">
+        <span class="tag">Groceries</span>
+        <span class="rule"></span>
+      </div>
+      <ul class="item-list">
+        <li><span class="item-name">Walmart</span><button class="see-menu-btn">See Menu</button></li>
+        <li><span class="item-name">Kroger</span><button class="see-menu-btn">See Menu</button></li>
+        <li><span class="item-name">Food Lion</span><button class="see-menu-btn">See Menu</button></li>
+        <li><span class="item-name">Sheetz</span><button class="see-menu-btn">See Menu</button></li>
+        <li><span class="item-name">7-11</span><button class="see-menu-btn">See Menu</button></li>
+      </ul>
+    </div>
+
+    <div class="subsection" data-section="fastfood">
+      <div class="sub-heading">
+        <span class="tag">Fast Food</span>
+        <span class="rule"></span>
+      </div>
+      <ul class="item-list">
+        <li><span class="item-name">McDonald's</span><button class="see-menu-btn">See Menu</button></li>
+        <li><span class="item-name">Wendy's</span><button class="see-menu-btn">See Menu</button></li>
+        <li><span class="item-name">Burger King</span><button class="see-menu-btn">See Menu</button></li>
+        <li><span class="item-name">Applebee's</span><button class="see-menu-btn">See Menu</button></li>
+        <li><span class="item-name">Taco Bell</span><button class="see-menu-btn">See Menu</button></li>
+        <li><span class="item-name">Dairy Queen</span><button class="see-menu-btn">See Menu</button></li>
+        <li><span class="item-name">Bojangles</span><button class="see-menu-btn">See Menu</button></li>
+        <li><span class="item-name">KFC</span><button class="see-menu-btn">See Menu</button></li>
+        <li><span class="item-name">Chick-fil-A</span><button class="see-menu-btn">See Menu</button></li>
+        <li><span class="item-name">Popeye's</span><button class="see-menu-btn">See Menu</button></li>
+        <li><span class="item-name">Dave's Hot Chicken</span><button class="see-menu-btn">See Menu</button></li>
+        <li><span class="item-name">KMC Cafeteria</span><button class="see-menu-btn">See Menu</button></li>
+        <li><span class="item-name">Subway</span><button class="see-menu-btn">See Menu</button></li>
+        <li><span class="item-name">Firehouse Subs</span><button class="see-menu-btn">See Menu</button></li>
+        <li><span class="item-name">Jersey Mike's Subs</span><button class="see-menu-btn">See Menu</button></li>
+      </ul>
+    </div>
+
+    <div class="subsection" data-section="finedining">
+      <div class="sub-heading">
+        <span class="tag">Fine Dining</span>
+        <span class="rule"></span>
+      </div>
+      <ul class="item-list">
+        <li><span class="item-name">Olive Garden</span><button class="see-menu-btn">See Menu</button></li>
+        <li><span class="item-name">Cheesecake Factory</span><button class="see-menu-btn">See Menu</button></li>
+        <li><span class="item-name">Cheddar's</span><button class="see-menu-btn">See Menu</button></li>
+        <li><span class="item-name">Red Robin</span><button class="see-menu-btn">See Menu</button></li>
+        <li><span class="item-name">Red Lobster</span><button class="see-menu-btn">See Menu</button></li>
+        <li><span class="item-name">Buffalo Wild Wings</span><button class="see-menu-btn">See Menu</button></li>
+        <li><span class="item-name">Chili's</span><button class="see-menu-btn">See Menu</button></li>
+        <li><span class="item-name">Longhorn Steakhouse</span><button class="see-menu-btn">See Menu</button></li>
+        <li><span class="item-name">Texas Roadhouse</span><button class="see-menu-btn">See Menu</button></li>
+        <li><span class="item-name">Outback Steakhouse</span><button class="see-menu-btn">See Menu</button></li>
+        <li><span class="item-name">Cracker Barrel</span><button class="see-menu-btn">See Menu</button></li>
+      </ul>
+    </div>
+
+    <div class="empty-state" id="emptyState">No places match your search.</div>
+
+  </div>
+</div>
+
+<div class="site-logo">MAXX Byte</div>
+
+<script>
+  const searchInput = document.getElementById('searchInput');
+  const resultCount = document.getElementById('resultCount');
+  const emptyState = document.getElementById('emptyState');
+  const subsections = Array.from(document.querySelectorAll('.subsection'));
+  const allItems = Array.from(document.querySelectorAll('.item-list li'));
+  const totalCount = allItems.length;
+
+  function highlight(text, query){
+    if(!query) return text;
+    const idx = text.toLowerCase().indexOf(query.toLowerCase());
+    if(idx === -1) return text;
+    return text.slice(0, idx) + '<mark>' + text.slice(idx, idx + query.length) + '</mark>' + text.slice(idx + query.length);
+  }
+
+  function runSearch(){
+    const query = searchInput.value.trim();
+    const q = query.toLowerCase();
+    let visibleCount = 0;
+
+    subsections.forEach(section => {
+      const items = section.querySelectorAll('li');
+      let sectionHasMatch = false;
+
+      items.forEach(li => {
+        const nameSpan = li.querySelector('.item-name');
+        const original = nameSpan.dataset.original || nameSpan.textContent;
+        nameSpan.dataset.original = original;
+
+        const isMatch = original.toLowerCase().includes(q);
+        li.style.display = isMatch ? '' : 'none';
+
+        if(isMatch){
+          sectionHasMatch = true;
+          visibleCount++;
+          nameSpan.innerHTML = highlight(original, query);
+        } else {
+          nameSpan.innerHTML = original;
+        }
+      });
+
+      section.classList.toggle('hidden', !sectionHasMatch);
+    });
+
+    emptyState.classList.toggle('show', visibleCount === 0);
+
+    if(query === ''){
+      resultCount.textContent = '';
+    } else {
+      resultCount.textContent = visibleCount + ' of ' + totalCount + ' places match "' + query + '"';
+    }
+  }
+
+  searchInput.addEventListener('input', runSearch);
+
+  document.querySelectorAll('.see-menu-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const name = btn.previousElementSibling.dataset.original || btn.previousElementSibling.textContent;
+      alert('Menu for ' + name + ' is coming soon!');
+    });
+  });
+</script>
+
+</body>
+</html>
